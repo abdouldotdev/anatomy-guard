@@ -76,6 +76,3 @@ The checker judges joints and motion, not shapes or taste: cloth, hair and props
 ## License
 
 MIT
-
----
-Keywords: human body, human anatomy, realistic human, character animation, AI animation, agent skill, Claude Code skill, hands, fingers, wrist, elbow, knee, feet, joints, joint limits, range of motion, inverse kinematics, IK, rig, rigging, pose, motion, walk cycle, squat, three.js, SVG, canvas, Remotion.

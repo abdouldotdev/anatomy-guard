@@ -10,7 +10,7 @@ When an agent animates a character, it usually places the hands and feet where t
 
 **Before:** the hand is placed for the camera; the forearm, elbow and sleeve absorb the impossible. In one real case, the wrist was bent to 2.8 times its limit and the hand sank 9 mm into the phone.
 
-**After:** the phone's place decides where the hand goes; the elbow is solved from the hand within the human range; the shoulder lifts with the arm; the phone turns with the hand if the wrist has to give way; fingers close on the phone and stay there; feet stay planted; every move starts and stops smoothly; the body breathes. The checker proves it on every frame, and the export script refuses to run otherwise.
+**After:** the object's place decides where the hand goes; the elbow is solved from the hand within the human range; the shoulder lifts with the arm; the object turns with the hand if the wrist has to give way; fingers close on it and stay there; feet stay planted; every move starts and stops smoothly; the body breathes. The checker proves it on every frame, and the export script refuses to run otherwise.
 
 ## What you get
 

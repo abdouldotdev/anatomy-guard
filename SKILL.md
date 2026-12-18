@@ -5,7 +5,7 @@ description: |
   Poses arms, legs, spine, hands and fingers within published human joint limits, solves limbs so wrists, elbows and knees never break, closes hands on any object, keeps feet planted and moves bodies like people do (weight, timing, follow-through, breathing).
   A checker reads the joints of any page and refuses the export when a human body is impossible.
   Use when animating, posing or rigging a character or human figure: gestures, walking, running, sitting, lying, jumping, dancing, sports and exercise, holding or carrying objects, inverse kinematics, joint limits, or fixing a body that looks wrong (broken wrist, elbow bent backwards, sliding feet, robotic or frozen motion).
-  Triggers: human figure, human body, character rig, pose, gesture, hands, fingers, grip, joints, wrists, elbows, knees, feet, walk cycle, run, sit, jump, dance, exercise, inverse kinematics, three.js, SVG, canvas, Remotion.
+  Triggers: human figure, human body, character rig, pose, gesture, hands, fingers, grip, joints, wrists, elbows, knees, feet, walk cycle, jump, dance, inverse kinematics.
 ---
 
 # Realistic bodies for character animation

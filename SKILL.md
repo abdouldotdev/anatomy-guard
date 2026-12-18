@@ -1,11 +1,11 @@
 ---
 name: anatomy-guard
 description: |
-  Realistic human body and human anatomy for AI character animation in any style (three.js, SVG, canvas, Remotion, sprites, cel shading).
-  Poses arms, legs, hands and fingers within published human joint limits, solves the elbow from the hand so the wrist never breaks, closes fingers on props (a hand holding a phone) and moves bodies smoothly (planted feet, squats no faster than gravity).
+  Realistic human body and human anatomy for any AI character animation, in any style (three.js, SVG, canvas, Remotion, sprites, cel shading).
+  Poses arms, legs, spine, hands and fingers within published human joint limits, solves limbs so wrists, elbows and knees never break, closes hands on any object, keeps feet planted and moves bodies like people do (weight, timing, follow-through, breathing).
   A checker reads the joints of any page and refuses the export when a human body is impossible.
-  Use when animating or posing a character or human figure, building a rig, a hand holding a phone or prop, walk cycles, squats, push-ups, gestures, inverse kinematics, joint limits, or fixing a body that looks wrong (broken wrist, elbow lump, sliding feet, robotic motion).
-  Triggers: human figure, human body, character rig, pose, hands, wrists, fingers, grip, holding a phone, joints, elbows, knees, feet, walk, squat, push-up, inverse kinematics, three.js, SVG, canvas, Remotion.
+  Use when animating, posing or rigging a character or human figure: gestures, walking, running, sitting, lying, jumping, dancing, sports and exercise, holding or carrying objects, inverse kinematics, joint limits, or fixing a body that looks wrong (broken wrist, elbow bent backwards, sliding feet, robotic or frozen motion).
+  Triggers: human figure, human body, character rig, pose, gesture, hands, fingers, grip, joints, wrists, elbows, knees, feet, walk cycle, run, sit, jump, dance, exercise, inverse kinematics, three.js, SVG, canvas, Remotion.
 ---
 
 # Realistic bodies for character animation

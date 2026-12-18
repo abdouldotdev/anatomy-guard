@@ -6,7 +6,7 @@ An Agent Skill for coding agents that animate people, with realistic human anato
 
 ## Why this exists
 
-When an agent animates a character holding a phone, it usually aims the hand at the camera and lets the arm follow. The result looks fine in one frame and wrong when paused: the wrist folds at an angle no wrist reaches, a lump appears under the hand, the sleeve balloons, the elbow points into the belly. Feet slide under squatting bodies, bodies drop faster than gravity, everything moves at once like a puppet, and between two lines the character freezes into a statue.
+When an agent animates a character, it usually places the hands and feet where the shot needs them and lets the arms and legs follow. A typical case: a hand aimed at the camera while it holds an object. The result looks fine in one frame and wrong when paused: the wrist folds at an angle no wrist reaches, a lump appears under the hand, the sleeve balloons, the elbow points into the belly. Feet slide under squatting bodies, bodies drop faster than gravity, everything moves at once like a puppet, and between two lines the character freezes into a statue.
 
 **Before:** the hand is placed for the camera; the forearm, elbow and sleeve absorb the impossible. In one real case, the wrist was bent to 2.8 times its limit and the hand sank 9 mm into the phone.
 

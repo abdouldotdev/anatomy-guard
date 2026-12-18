@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- A minimal three.js rig posed with anatomy.js: a character lifts a phone and shows its screen to the camera.
+     The arm moves through joint angles (armFrom), kept inside the human range, and the phone is placed in the hand (gripPhone): it follows the hand, never the reverse.
+       node scripts/body-check.cjs examples/phone-3d.html           → nothing impossible
+       node scripts/body-check.cjs "examples/phone-3d.html?fault=1" → the usual mistake: the hand is turned to the camera without
+                                                                      looking at the forearm, the elbow points backwards. The checker must refuse it.
+     Needs network for three.js (unpkg). The checker only reads the joints: it works even where WebGL is missing. -->
+<html lang="en"><meta charset="utf-8"><title>Phone, three.js</title><style>body{margin:0;background:#e9edf1}</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from "three";
+import * as A from "../anatomy.js";
+const wrong = new URLSearchParams(location.search).has("fault"), os = A.proportions(1.75, true), hipY = os.ankle + os.shin + os.thigh, shY = hipY + os.trunk * .93, L = os.hand;
+const PHONE = { w: .0755, h: .151, back: .0045, front: .0035 }, G = { ...A.GRIPS.show, lean: 30 }, FINGERS = { "-1": A.gripFingers(G, -1, PHONE, L) }, ID = [0, 0, 0, 1];
+// two poses of the right arm in degrees: lift, plane, turn, elbow, pron, flex, dev. Phone at the side → phone in front of the shoulder, screen to the camera
+const DOWN = [8, 50, 10, 30, 40, -10, 0], SHOW = [22, 80, 1, 104, 70, -45, 1], STIFF = [40, 85, 0, 70, -20, 0, 0];
+// ---------- the body at time t, in metres: x = the character's left, y = up, z = towards the camera ----------
+function body(t) {
+  const k = A.minJerk((t - .6) / 1.3), b = A.breathe(t), chest = A.qturn([0, 1, 0], .03 * A.drift(t, 3)), C = s => [s * .03, shY + .02 + .004 * b, 0], S0 = s => [s * os.shoulder, shY + .004 * b, 0];
+  // the arm goes from one pose to the other by its joint angles, on the smoothest path; armFrom keeps every angle inside the human range
+  const x = DOWN.map((v, i) => A.lerp(v, (wrong ? STIFF : SHOW)[i], k)), right = A.armFrom({ s: -1, chest, C: C(-1), S0: S0(-1), a: os.upper, b: os.fore, lift: x[0], plane: x[1], turn: x[2], elbow: x[3], pron: x[4], flex: x[5], dev: x[6] });
+  if (wrong) { right.f = A.unit(A.mix(right.f, [0, 1, 0], k)); right.n = A.unit(A.flatten(A.mix(right.n, [0, 0, 1], k), right.f)); }       // the mistake: the hand obeys the camera, not the forearm
+  const phone = A.gripPhone(G, -1, { ...right, t: A.handSide(-1, right.f, right.n) }, PHONE, L);
+  const left = A.armFrom({ s: 1, chest, C: C(1), S0: S0(1), a: os.upper, b: os.fore, lift: 9, plane: 35, turn: 12, elbow: 14 + 4 * b, pron: 25, flex: -6 });
+  const leg = s => A.solveLeg({ H: [s * os.hip, hipY, 0], A: [s * (os.hip + .025), os.ankle, -.01], a: os.thigh, b: os.shin, knee: [s * .1, 0, 1] });
+  const neck = [0, shY + .05, 0], head = A.add(neck, [.01 * A.drift(t, 5), os.neck + os.head, .02]);
+  return { chest, right, left, phone, legs: { r: leg(-1), l: leg(1) }, neck, head, hips: [0, hipY, 0] }; }
+// ---------- drawing: capsules, a palm, fingers that close on the phone ----------
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 9 / 16, .05, 20); cam.position.set(.45, 1.25, 3.6); cam.lookAt(-.05, .92, 0); scene.background = new THREE.Color("#e9edf1"); scene.add(new THREE.HemisphereLight("#fff", "#8a7f74", 2.2)); const sun = new THREE.DirectionalLight("#fff", 1.6); sun.position.set(1, 3, 2); scene.add(sun);
+let renderer = null; try { renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(540, 960); document.body.appendChild(renderer.domElement); } catch { renderer = null; }        // no WebGL: the joints are still checked
+const skin = new THREE.MeshStandardMaterial({ color: "#e6a985" }), cloth = new THREE.MeshStandardMaterial({ color: "#3d6b8f" }), pants = new THREE.MeshStandardMaterial({ color: "#3b3f52" }), V = a => new THREE.Vector3(...a), pool = [];
+const limb = (a, b, r, m) => { const d = V(b).sub(V(a)), l = d.length(), g = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(1e-4, l), 4, 10), m); g.position.copy(V(a).add(V(b)).multiplyScalar(.5)); g.quaternion.setFromUnitVectors(V([0, 1, 0]), d.normalize()); scene.add(g); pool.push(g); };
+const handMesh = (W, f, n, s, pose) => { const t = A.handSide(s, f, n), at = p => A.add(W, A.mul(A.add(A.add(A.mul(t, p[0]), A.mul(f, p[1])), A.mul(n, p[2])), L)); limb(at([.02, .12, -.03]), at([0, .36, -.02]), L * .17, skin); for (let i = 0; i < 4; i++) { const P = A.finger(i, A.fingerOf(pose, i)).map(at); for (let j = 0; j < 3; j++) limb(P[j], P[j + 1], L * A.HAND.r[i] * .8, skin); } const T = A.thumb(pose.t).map(at); for (let j = 0; j < 3; j++) limb(T[j], T[j + 1], L * A.HAND.rt[j] * .8, skin); };
+const ph = new THREE.Mesh(new THREE.BoxGeometry(PHONE.w, PHONE.h, PHONE.back + PHONE.front), new THREE.MeshStandardMaterial({ color: "#16161d" })), glass = new THREE.Mesh(new THREE.PlaneGeometry(PHONE.w * .9, PHONE.h * .93), new THREE.MeshBasicMaterial({ color: "#ffb84d" })); glass.position.z = (PHONE.back + PHONE.front) / 2 + 1e-4; ph.add(glass); scene.add(ph);
+window.renderAt = t => { const B = body(t); pool.splice(0).forEach(m => { scene.remove(m); m.geometry.dispose(); }); limb(B.hips, B.neck, .16, cloth); limb(B.neck, B.head, .055, skin); const hd = new THREE.Mesh(new THREE.SphereGeometry(.11, 20, 14), skin); hd.position.copy(V(B.head)); scene.add(hd); pool.push(hd);
+  for (const [a, s] of [[B.right, -1], [B.left, 1]]) { limb(a.S, a.E, .05, cloth); limb(a.E, a.W, .038, skin); handMesh(a.W, a.f, a.n, s, s < 0 ? FINGERS[-1] : A.HANDS.relax); } for (const [k, s] of [["l", 1], ["r", -1]]) { const g = B.legs[k]; limb([s * os.hip, hipY, 0], g.K, .075, pants); limb(g.K, g.A, .055, pants); limb(g.A, A.add(g.A, [0, -.04, .17]), .04, pants); }
+  ph.position.copy(V(B.phone.p)); ph.quaternion.set(...B.phone.q); if (renderer) renderer.render(scene, cam); };
+// ---------- what the checker reads (references/wiring.md): 3D points, the palm, the exact rotations ----------
+window.bodyJoints = t => { const B = body(t), arm = a => ({ shoulder: a.S, elbow: a.E, wrist: a.W, hand: a.f, palm: a.n }), leg = g => ({ knee: g.K, ankle: g.A, heel: A.add(g.A, [0, -os.ankle, -.05]), toe: A.add(g.A, [0, -os.ankle, .19]) });
+  return { name: "phone", unit: 1, floor: 0, pelvis: B.hips, neck: B.neck, head: B.head, turn: { pelvis: ID, chest: B.chest, head: B.chest }, right: { ...arm(B.right), ...leg(B.legs.r), hip: [-os.hip, hipY, 0] }, left: { ...arm(B.left), ...leg(B.legs.l), hip: [os.hip, hipY, 0] } }; };
+window.cuts = () => [["lift the phone", 0, 3.5]];
+window.renderAt(+(new URLSearchParams(location.search).get("t") ?? 2)); window.__ready = true;
+</script></html>

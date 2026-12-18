@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- A flat drawing (canvas, side view) posed with anatomy.js, that gives its joints to the checker.
+       node scripts/body-check.cjs examples/squat-2d.html           → nothing impossible
+       node scripts/body-check.cjs "examples/squat-2d.html?fault=1" → wrist bent back, knee bent the wrong way, sliding feet: the checker must find them -->
+<html lang="en"><meta charset="utf-8"><title>Squat, flat drawing</title><style>body{margin:0;background:#dfe7ec}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import * as A from "../anatomy.js";
+const g = document.getElementById("c").getContext("2d"), wrong = new URLSearchParams(location.search).has("fault"), os = A.proportions(1.65), M = 900, GROUND = 1700, X = 520;    // M = pixels per metre
+const down = A.reps([1.2, 2.6], { up: 3.6, drop: .4 }), px = p => [X + p[0] * M, GROUND - p[1] * M];                                       // metres, y up → pixels, y down
+// side view, facing right: the hips go back and down between planted feet, the trunk leans, the arms come forward as a counterweight
+function body(t) { const d = down(t), live = .004 * A.drift(t, 1), hip = [-.02 - .3 * d + live, os.ankle + os.thigh + os.shin - .012 - .4 * d, 0], lean = .62 * d + .02 * A.breathe(t), up = [Math.sin(lean), Math.cos(lean), 0], neck = A.mad(hip, up, os.trunk), nod = lean * .35 + .02 * A.drift(t, 2), head = A.mad(neck, [Math.sin(nod), Math.cos(nod), 0], os.neck + os.head), sides = {};
+  for (const [side, s] of [["right", -1], ["left", 1]]) { const slide = wrong ? .15 * Math.sin(t * 2) : 0, ankle = [.03 * s + slide, os.ankle, 0], leg = A.solveLeg({ H: hip, A: ankle, a: os.thigh, b: os.shin, knee: wrong && s > 0 ? [-1, 0, 0] : [1, 0, 0] }), sh = A.mad(neck, up, -.03), q = A.follow(down, t, s < 0 ? 1 : 1.6), arm = A.arm2D(sh, A.add(sh, [A.lerp(.02, .5, q), A.lerp(-.54, .06, q), 0]), os.upper, os.fore, -1), w = A.unit(A.sub(arm.W, arm.E)), a = (wrong ? 110 : 8 + 10 * q) * Math.PI / 180, hand = [w[0] * Math.cos(a) - w[1] * Math.sin(a), w[0] * Math.sin(a) + w[1] * Math.cos(a), 0];
+    sides[side] = { shoulder: sh, elbow: arm.E, wrist: arm.W, finger: A.mad(arm.W, hand, os.hand), hip, knee: leg.K, ankle: leg.A, heel: [leg.A[0] - .05, 0, 0], toe: [leg.A[0] + .18, 0, 0] }; }
+  return { pelvis: hip, neck, head, ...sides }; }
+const line = (P, w, c) => { g.lineJoin = g.lineCap = "round"; for (const [k, s] of [[w + 8, "#222"], [w, c]]) { g.beginPath(); P.map(px).forEach(p => g.lineTo(...p)); g.lineWidth = k; g.strokeStyle = s; g.stroke(); } };
+window.renderAt = t => { const b = body(t); g.fillStyle = "#dfe7ec"; g.fillRect(0, 0, 1080, 1920); g.fillStyle = "#b98d68"; g.fillRect(0, GROUND, 1080, 220); for (const side of ["left", "right"]) { const q = b[side], k = side === "left" ? 1 : 0; line([q.hip, q.knee, q.ankle, q.toe], 70, ["#4b5a80", "#3c4968"][k]); if (k) line([q.shoulder, q.elbow, q.wrist, q.finger], 42, "#d99a72"); } line([b.pelvis, b.neck], 150, "#c8524a"); const h = px(A.mix(b.neck, b.head, .62)); g.beginPath(); g.arc(...h, 95, 0, 7); g.fillStyle = "#efb48c"; g.fill(); g.lineWidth = 4; g.strokeStyle = "#222"; g.stroke(); const q = b.right; line([q.shoulder, q.elbow, q.wrist, q.finger], 44, "#efb48c"); };
+// ---------- what the checker reads: the same joints, in the units of the drawing (references/wiring.md) ----------
+const pt = p => px(p), all = q => Object.fromEntries(Object.entries(q).map(([k, p]) => [k, pt(p)]));
+window.bodyJoints = t => { const b = body(t); return { name: "squat", unit: 1 / M, down: true, flat: true, facing: 90, floor: GROUND, pelvis: pt(b.pelvis), neck: pt(b.neck), head: pt(b.head), right: all(b.right), left: all(b.left), bones: Object.fromEntries(["upper", "fore", "thigh", "shin"].map(k => [k, os[k] * M])) }; };
+window.cuts = () => [["squats", 0, 5]];
+window.renderAt(+(new URLSearchParams(location.search).get("t") ?? 0)); window.__ready = true;
+</script></html>
